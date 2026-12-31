@@ -1,22 +1,310 @@
-# Vedzora Local Video Studio — experimental Windows handoff
+<div align="center">
 
-Local-only research prototype for Raj's Windows 11 / Dell Core Ultra 7 + 32GB RAM. **NOT production-ready. No autonomous publication or cloud fallback.** The goal is to benchmark the actual laptop, not claim overnight throughput before measuring it.
+# Vedzora Local Video Studio
 
-Based on design and workflow study of [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) at `bcd9bdb78fa761ffbdb95edc864330a5a577e914` (MIT, copyright 2024 Harry, MIT notice included). The standalone `vedzora_studio` extension does not require the original upstream web UI or its cloud/stock providers. Models keep their own licenses; no downloaded media, model binary, credentials, or third-party recordings are redistributed.
+**Local-first, resumable AI video production for Windows**
 
-## Quick start (PowerShell, from repository root)
+From an original topic to a narrated, animated, review-required MP4 — without paid generation APIs or cloud inference.
 
-1. Have Python 3.12, Git, FFmpeg/FFprobe. Obtain the official Windows runtime builds below. Do not disable App Control or weaken security to launch them.
-2. Run `python scripts/fetch_pinned_models.py --download --accept-model-licenses` for the pinned GGUF + Kokoro + Whisper files. Model download is explicit and checksum-verified, not automatic during inference. Roughly 5GB, plus local runtime/working space. Existing matching files are reused.
-3. Install trusted Windows releases of [llama.cpp](https://github.com/ggml-org/llama.cpp), [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp), [RIFE ncnn Vulkan](https://github.com/nihui/rife-ncnn-vulkan), and [whisper.cpp](https://github.com/ggml-org/whisper.cpp); retain the exact RIFE v4.6 model files from the official distribution and verify their hashes from the manifest. If Intel Vulkan or CPU binaries are not available, hold, don't bypass.
-4. Create a local Kokoro Python 3.12 environment at `runtime/kokoro/.venv` (or use another verified interpreter and set its exact path). Install the trusted dependencies needed by `tts_kokoro.py` (NumPy, ONNX Runtime, misaki with eSpeak). The cloud-tested wheel freeze is in docs; Windows-specific dependency availability is not yet verified.
-5. Copy `vedzora-local-config.example.json` to `local-config.json`, update runtime paths and **independently verified Windows binary checksums**. Model hashes are already filled. The placeholder checksums intentionally fail preflight. Never use a hash from an untrusted binary as approval.
-6. `python -m vedzora_studio preflight --config local-config.json`. Then `python -m unittest discover -s tests_local -v`. Use one small original topic first, e.g. edit the included example:
-   `powershell -File .\vedzora-local-overnight.ps1 -Topics .\vedzora-topics.example.json -Config .\local-config.json -Out .\output -Hours 8 -PerVideoMinutes 20`
-   The queue stops at time limits, preserves checkpoints and produces morning-report.json; no auto upload. No task scheduler registration or permanent OS power setting changes.
+**v0.1.0-alpha.1 · Experimental · Windows 11 target · Python 3.12 · MIT**
 
-Optional original singing: the approved ACE-Step CPU route is separate from the automated video pipeline. See `docs/ACE-STEP-OPTIONAL.md`. Actual Hindi singing and scene quality must be checked manually.
+[Downloads and releases](https://github.com/rvrai/vedzora-local-video-studio/releases) · [Engineering and benchmark report](docs/VEDZORA-LOCAL-STUDIO.md) · [Model checksums](docs/vedzora-local-model-pins.json) · [Issues](https://github.com/rvrai/vedzora-local-video-studio/issues)
 
-## Actual evidence / limitations
+</div>
 
-35 scoped tests passed on cloud Linux; 4s real 24 FPS physical animation took approximately 231 seconds on available CPU. Visual art failed the desired polish, local image/planner/voice quality not consistently accepted, so this is a **test handoff, not a production release**. No Windows device benchmark, no 20–22 video/night claim. Benchmark the real laptop, report held jobs and inspect decoded video; don't count failed or merely rendered clips as usable. See [engineering report](docs/VEDZORA-LOCAL-STUDIO.md).
+> **Read before installing:** This is an experimental private release for local testing. The pipeline and 35 scoped tests have been exercised on Linux; automated creative quality and throughput on Windows have **not** been established. This release supplies source code and a Windows launch script, not a ready-made installer, bundled models, a web UI, or a promise of 20–22 videos/night.
+
+## Contents
+
+- [What it does](#what-it-does)
+- [How the pipeline works](#how-the-pipeline-works)
+- [Requirements](#requirements)
+- [Installation on Windows](#installation-on-windows)
+- [Prepare your topics](#prepare-your-topics)
+- [First run and overnight batch](#first-run-and-overnight-batch)
+- [Output and quality review](#output-and-quality-review)
+- [Configuration reference](#configuration-reference)
+- [Troubleshooting](#troubleshooting)
+- [Benchmarks and limitations](#benchmarks-and-limitations)
+- [Project layout and license](#project-layout-and-license)
+
+## What it does
+
+| Feature | Current status |
+|---|---|
+| Original Hindi story planning and character descriptions | Implemented; quality requires review |
+| Local image generation and anchor consistency checks | Implemented, AI image quality can fail |
+| Frame interpolation and 24 FPS MP4 rendering | Implemented; motion must pass human review |
+| Hindi narration, captions and local speech recognition | Implemented; pronunciation and script can be imperfect |
+| Separate planning, image, voice and QA roles | Orchestrated sequentially; no concurrent heavy models |
+| Resumable overnight queue with per-video time limits | Implemented |
+| Curated, hash-verified reusable motion assets | Implemented; no approved assets bundled |
+| Offline inference and local outputs | Designed local-only; model/ runtime installation needs Internet |
+| Autonomous publishing / commercial production | Not supported |
+| Sung nursery rhymes | Optional separate original ACE-Step workflow, not auto-generated by this release |
+
+## How the pipeline works
+
+```mermaid
+flowchart TD
+    A[Topic list and local configuration] --> B[Validate files and model hashes]
+    B --> C[Local planner: script and character identities]
+    C --> D[Image generation and pose anchor review]
+    D --> E[Local Hindi narration]
+    E --> F[24 FPS motion interpolation and FFmpeg assembly]
+    F --> G[Caption, speech and visual checks]
+    G --> H{Technical review gates}
+    H -->|Pass| I[Review-required MP4]
+    H -->|Fail or timeout| J[Held job and diagnostic logs]
+    I --> K[Human review]
+    J --> L[Morning report and resumable checkpoints]
+    K --> L
+```
+
+No paid API keys, stock video download or cloud fallback. The planner, image generation, voice and visual inspection models run in successive stages to reduce memory pressure. An AI QA verdict is not a guarantee of visual quality or copyright clearance.
+
+## Requirements
+
+| Component | Target / recommendation |
+|---|---|
+| OS | Windows 11 x64 (target; actual laptop testing pending) |
+| CPU | Intel Core Ultra 7 or comparable x64 processor |
+| RAM | 32 GB target; close other heavy processes |
+| Storage | Allow at least 15 GB free for approximately 5 GB of pinned models plus runtimes, cached poses and outputs; more for large queues |
+| GPU | Integrated Intel graphics; RIFE Vulkan must actually support it. No CUDA-only configuration assumed |
+| Python | 3.12 x64; install from [Python.org](https://www.python.org/downloads/windows/) |
+| FFmpeg | FFmpeg and FFprobe callable from PowerShell; [official download information](https://ffmpeg.org/download.html) |
+| Git | Optional when using release ZIP; [Git for Windows](https://git-scm.com/download/win) |
+
+Use a directory you control, not the system drive root or a managed work computer's restricted folder. Respect Windows security settings. Do not disable device protection or execution-policy controls.
+
+## Installation on Windows
+
+Run these steps in an ordinary PowerShell window, after office work if using the same laptop.
+
+### 1. Download the release
+
+Open [Releases](https://github.com/rvrai/vedzora-local-video-studio/releases), download the experimental source ZIP and extract it into a folder of your choice. Or clone the private repository using your already authenticated Git client:
+
+```powershell
+git clone https://github.com/rvrai/vedzora-local-video-studio.git
+cd vedzora-local-video-studio
+```
+
+In PowerShell, change to the extracted root (the folder containing README.md and vedzora_studio). Confirm prerequisites are visible:
+
+```powershell
+py -3.12 --version
+ffmpeg -version
+ffprobe -version
+Get-ChildItem README.md, vedzora-local-overnight.ps1
+```
+
+If `py` is unavailable, install Python 3.12 or substitute its full trusted interpreter path. If FFmpeg is missing, install from the distribution linked by the official FFmpeg page, add its `bin` folder to your user PATH, and open a new PowerShell window.
+
+### 2. Download checksum-pinned model files
+
+Review the upstream model licenses listed in [the model manifest](docs/vedzora-local-model-pins.json). The first command lists exact file URLs, hashes and sizes without downloading. The second downloads the pinned GGUF, Kokoro and Whisper weights only after you explicitly accept the licenses.
+
+```powershell
+py -3.12 scripts/fetch_pinned_models.py
+py -3.12 scripts/fetch_pinned_models.py --download --accept-model-licenses
+```
+
+Downloads are verified against SHA-256 before installation. A mismatched existing file or incomplete download is held, not overwritten. RIFE weights are supplied separately with its official runtime (step 3). No executables or private videos are downloaded by this script.
+
+### 3. Install the local Windows runtimes
+
+Obtain trusted Windows x64 releases from the official project pages; choose CPU or supported Vulkan builds, not CUDA-only builds. Keep any DLLs beside their executable. Exact Windows executable hashes must be verified using a trusted upstream checksum/signature or appropriately reviewed official package; there is no universal Windows binary hash in this release.
+
+| Official project | Required target path relative to project root |
+|---|---|
+| [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases) | `runtime/llama/llama-server.exe` |
+| [stable-diffusion.cpp releases](https://github.com/leejet/stable-diffusion.cpp/releases) | `runtime/sd/sd-cli.exe` |
+| [RIFE ncnn Vulkan releases](https://github.com/nihui/rife-ncnn-vulkan/releases) | `runtime/rife/rife-ncnn-vulkan.exe` |
+| [whisper.cpp releases](https://github.com/ggml-org/whisper.cpp/releases) | `runtime/whisper/whisper-cli.exe` |
+
+```powershell
+New-Item -ItemType Directory -Force runtime/llama,runtime/sd,runtime/rife,runtime/whisper,models/rife-v4.6 | Out-Null
+```
+
+Copy the two exact RIFE v4.6 model files (`flownet.bin` and `flownet.param`) into `models/rife-v4.6`. Their pinned hashes are in the manifest. That model folder must contain only those two files. If the official runtime has incompatible filenames or the supplied build does not support the local hardware, stop and report the mismatch; do not substitute different weights or bypass the checks.
+
+### 4. Set up the local speech runtime
+
+Create a separate environment for the Hindi Kokoro adapter. The following is the baseline dependency set used by the adapter; installation on Windows remains to be tested. The exact previously tested Linux dependency snapshot is [here](docs/kokoro-cloud-tested-requirements.txt).
+
+```powershell
+py -3.12 -m venv runtime/kokoro/.venv
+& .\runtime\kokoro\.venv\Scripts\python.exe -m pip install numpy==2.6.0 onnxruntime==1.23.2 misaki==0.9.4 espeakng-loader==0.2.4
+& .\runtime\kokoro\.venv\Scripts\python.exe -c "import numpy, onnxruntime; from misaki.espeak import EspeakG2P; print('Speech imports OK')"
+```
+
+If any dependency is unavailable on Windows, leave the environment unchanged and report the exact pip error. Do not switch to an unrelated cloud TTS service. No Python activation script is required for these commands.
+
+### 5. Configure and verify the exact binaries
+
+```powershell
+Copy-Item vedzora-local-config.example.json local-config.json
+Get-FileHash runtime/llama/llama-server.exe -Algorithm SHA256
+Get-FileHash runtime/sd/sd-cli.exe -Algorithm SHA256
+Get-FileHash runtime/rife/rife-ncnn-vulkan.exe -Algorithm SHA256
+Get-FileHash runtime/whisper/whisper-cli.exe -Algorithm SHA256
+Get-FileHash runtime/kokoro/.venv/Scripts/python.exe -Algorithm SHA256
+notepad local-config.json
+```
+
+Compare the binary hashes to trusted provenance before entering them. Replace the `REPLACE_WITH_VERIFIED_WINDOWS_..._SHA256` values in the relevant sections (the llama binary hash appears twice: `llm` and `planner`). Use the actual local interpreter hash for TTS. JSON paths can be relative to this project root or absolute; use forward slashes or escaped backslashes.
+
+The existing model hashes are intentionally pinned. Do not change them just to get a passing check. Keep `cloud_fallback: false`. The configuration has no API keys.
+
+### 6. Verify installation before running
+
+```powershell
+py -3.12 -m vedzora_studio preflight --config local-config.json
+py -3.12 -m unittest discover -s tests_local -v
+```
+
+Preflight must report `local_config_verified` and `model_bytes_verified: true`. It verifies file integrity, not inference performance. An error means the setup is incomplete or incompatible; follow Troubleshooting. Tests are local and do not need the large model files to be loaded.
+
+## Prepare your topics
+
+Copy and edit the example file. Use one original topic first, and keep IDs unique and stable.
+
+```powershell
+Copy-Item vedzora-topics.example.json topics.json
+notepad topics.json
+```
+
+Example:
+
+```json
+[
+  {
+    "id": "garden-demo-01",
+    "topic": "एक बच्चा अपने पिता के साथ बगीचे में पौधा लगाता है।",
+    "style": "cartoon",
+    "language": "hi"
+  }
+]
+```
+
+Save as UTF-8. The first automatic narration adapter currently supports Hindi only. Use original or rights-cleared material; do not request impersonation or reconstruction of protected music. A fresh idea gets a new ID; rerunning the same job with unchanged inputs and assets can reuse valid checkpoints.
+
+## First run and overnight batch
+
+**First run:** keep only one small topic in topics.json. Allow a generous 60-minute per-video cap for this first test rather than assuming a 20-minute render. The process exits once the single topic is processed/held, not necessarily after eight hours.
+
+```powershell
+py -3.12 -m vedzora_studio overnight --topics topics.json --config local-config.json --out output --hours 8 --per-video-minutes 60 --keep-awake
+```
+
+After inspecting the resulting video and timing, run an actual queue using the supplied Windows launch script:
+
+```powershell
+.\vedzora-local-overnight.ps1 -Topics .\topics.json -Config .\local-config.json -Out .\output -Hours 8 -PerVideoMinutes 20
+```
+
+For ten hours, change `-Hours 10`. The script expects `python` on PATH; specify `-Python "C:/path/to/python.exe"` if necessary. If execution policy prevents scripts, follow your organization's normal allowed script process or use the direct Python command above; do not change security policy. Keep the laptop plugged in, ventilated, and the lid open if closing it suspends the machine. The temporary awake request is released on exit; no scheduled task or permanent power-plan change is installed.
+
+To resume, rerun the same command with the same unchanged topic IDs, configuration, and output folder. Valid checkpoints are reused; held jobs retain their diagnostics. The queue reports deferred topics after the deadline.
+
+## Output and quality review
+
+```text
+output/
+  morning-report.json
+  garden-demo-01/
+    story.json
+    plan.json
+    voice.wav
+    captions.srt
+    result.json
+    planning.log
+    visual-qa.log
+    <scene-id>/      # local poses, narration, ASR and QA evidence
+    renders/
+      garden-demo-01/  # scene and assembled MP4 files, where produced
+```
+
+Read the morning report:
+
+```powershell
+Get-Content output/morning-report.json -Raw
+Get-ChildItem output -Recurse -Filter *.mp4 | Select-Object FullName,Length
+```
+
+- `technical_ready_review_required`: technical checks produced a candidate, not permission to publish.
+- `held`: failed quality check, dependency, timeout, or other blocker; read the reason.
+- `deferred`: time budget ended before the job started.
+- `publish_ready` is deliberately zero. Human review is required.
+
+Inspect actual motion, faces, framing, pronunciation, audio synchronization, subtitles and rights. The current visual QA can misclassify images; never treat model acceptance as a final quality judgment.
+
+## Configuration reference
+
+See [example configuration](vedzora-local-config.example.json) for the complete schema.
+
+| Key | Role |
+|---|---|
+| `cloud_fallback` | Always false |
+| `planner` | Qwen2.5 1.5B text model; local script planning |
+| `llm` | Qwen3-VL 2B quantized model and visual projector for QA |
+| `image` | Stable Diffusion 1.5 Q8 + bounded dimensions, steps, sampler and CFG |
+| `tts` | Local Kokoro, verified model files, Hindi voice |
+| `rife` | Pinned v4.6 interpolation model; target 24 FPS |
+| `asr` | Whisper base; local transcription evidence |
+| `runtime_lock_dir` | Shared inference lock; prevents simultaneous heavy stages |
+
+Recommended first configuration is the included pinned example, with trusted executable paths and hashes supplied. Start with the default thread counts, then benchmark; increasing threads does not necessarily improve speed. ACE-Step singing is a separate optional [experimental original-music workflow](docs/ACE-STEP-OPTIONAL.md), not bundled or enabled by the automatic narration pipeline.
+
+## Troubleshooting
+
+| Error / symptom | Next step |
+|---|---|
+| Missing local executable | Check all four runtime paths and the TTS interpreter; keep DLLs with their executable |
+| Binary/interpreter hash mismatch | Verify provenance and exact platform binary, then enter the authenticated checksum; do not disable validation |
+| RIFE model hash mismatch | Check the two pinned v4.6 files; extra files in the directory also fail validation |
+| Model download stops, `.part` file exists | Inspect the named partial; after confirming it is only an incomplete download, move it aside and retry |
+| FFmpeg/FFprobe not found | Install the trusted build and reopen PowerShell after PATH changes |
+| Vulkan / GPU unsupported | Confirm Intel driver and RIFE runtime support; stop for a compatible tested alternative |
+| Speech import or phoneme error | Inspect exact package/phoneme error and the held job's log; do not substitute invented words or use cloud TTS |
+| Incorrect character/visual/caption | Held or review-required: inspect actual images and audio before changing the next run |
+| Job timeout | Use a larger measured per-video budget, not repeated identical retries; retain checkpoint and report |
+| Port 18437 already used | Stop the conflicting local application if authorized, or set a free loopback port in both planner and llm |
+| Laptop runs out of memory | Close other heavy apps and run just one queue; report the exact stage |
+
+## Benchmarks and limitations
+
+| Actual prior result | Meaning |
+|---|---|
+| 35 scoped Linux unit tests passed | Code-level tests, not Windows validation |
+| 4 seconds of physical motion at 24 FPS: ~231 seconds on cloud CPU | Real rendered frames, but visual quality held |
+| Local Hindi speech produced | Pronunciation and creative quality not consistently acceptable |
+| Visual-model negative test caught a previously rejected image | One control; not generalized visual QA calibration |
+
+To estimate capacity from **your measured** end-to-end average, reserve time for failures and review:
+
+```powershell
+py -3.12 -m vedzora_studio capacity --hours 8 --measured-minutes 20 --reserve 0.15
+py -3.12 -m vedzora_studio capacity --hours 10 --measured-minutes 20 --reserve 0.15
+```
+
+Replace 20 with the actual observed runtime in minutes. The result is an estimate, not a promised quota. Read the [engineering evidence](docs/VEDZORA-LOCAL-STUDIO.md) for candidate failures and physical animation benchmarks.
+
+## Project layout and license
+
+```text
+vedzora_studio/          # CLI, agents, providers, pipeline, render and curated assets
+tests_local/             # Scoped tests
+scripts/                 # Explicit pinned model downloader
+docs/                    # Model manifest, benchmarks, optional singing instructions
+vedzora-local-overnight.ps1
+vedzora-local-config.example.json
+vedzora-topics.example.json
+SOURCE-HASHES.json        # SHA-256 of source files (excluding itself)
+```
+
+Inspired by and based on the workflow study of [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) at commit `bcd9bdb78fa761ffbdb95edc864330a5a577e914`. This standalone extension is local-first, not a copy of its WebUI or cloud providers. Original MIT notice is preserved in [LICENSE](LICENSE). Models and runtimes retain their individual licenses. No model binaries, executable runtimes, personal secrets, copyrighted recordings or downloaded footage are included in this source release.
+
+For a reproducible issue, report Windows version, CPU/RAM, relevant runtime versions, failing preflight message or held reason, and job elapsed time. Do not include credentials or personal content.
