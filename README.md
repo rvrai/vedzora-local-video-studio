@@ -308,3 +308,13 @@ SOURCE-HASHES.json        # SHA-256 of source files (excluding itself)
 Inspired by and based on the workflow study of [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) at commit `bcd9bdb78fa761ffbdb95edc864330a5a577e914`. This standalone extension is local-first, not a copy of its WebUI or cloud providers. Original MIT notice is preserved in [LICENSE](LICENSE). Models and runtimes retain their individual licenses. No model binaries, executable runtimes, personal secrets, copyrighted recordings or downloaded footage are included in this source release.
 
 For a reproducible issue, report Windows version, CPU/RAM, relevant runtime versions, failing preflight message or held reason, and job elapsed time. Do not include credentials or personal content.
+
+## Help Us Build New
+
+If you found this project useful, you can buy me a coffee via UPI (India). It is completely optional; access to the project does not depend on contributing.
+
+<img src=".github/upi-support.png" width="180" height="180" alt="UPI payment QR for voluntary support" />
+
+**UPI ID:** `rvrai1998@oksbi` · **Recipient:** RAJ VAIBHAV RAI
+
+Choose any amount and verify the recipient name in your UPI app before paying. [Support page](https://vedzora.com/#support).
