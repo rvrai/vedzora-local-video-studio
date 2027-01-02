@@ -1,9 +1,10 @@
 {
   ".gitignore": "762118b63962c28f5cbfe8c1f383bd99a660a5a4aa4f8a4c6cdbf6919cd01f7f",
   "LICENSE": "87dd19b6a0779e14a91c1b06423ef251df37e89666160c031130a26bae68c229",
-  "README.md": "4b777d3849a1c829aa0c2734463e5f2cef06a57fe89f8df9562f02214e7b6e1d",
+  "README.md": "b61e2bf63425e9b4a1168db75112480a7648817a7ae93022f2528b2560383f59",
   "docs/ACE-STEP-OPTIONAL.md": "866acdba4052131718d787129a8a7ada9d71f1e1a1be188d10266aaf08cd3480",
-  "docs/VEDZORA-LOCAL-STUDIO.md": "d8b4693be4180c5ae599a4e1b7662e5054bf85e4ddc8c81eea99e935d37160c1",
+  "docs/THIRD-PARTY-LICENSES.md": "fe75749ed71a6fe4746269e35763c9386b64d8bfc26d552dee53b83ac6e47ed9",
+  "docs/VEDZORA-LOCAL-STUDIO.md": "72a002c1b4ade5e46791ce7f86847251900753dc9e0ab15581b5fdefe0623556",
   "docs/kokoro-cloud-tested-requirements.txt": "84da94f0fa7dbb11fbe7a087a6ecbbeb577ee36a220660e414abf2df717009f6",
   "docs/vedzora-local-model-pins.json": "0cf0a5c2abeb5b70f3c9cb312b2fd39383f07cbf1bb9d1cd4b5d12be75145ae5",
   "scripts/fetch_pinned_models.py": "7280e1030f8e4b928a43ed1f0bf77f0bc71030e673d0edd5b105fcb37277b697",

@@ -1,0 +1,35 @@
+# Source, models and local-runtime licensing
+
+This public source prerelease is experimental. The source code is distributed under the repository's [MIT license](../LICENSE). The exact upstream MoneyPrinterTurbo MIT notice (Copyright 2024 Harry) is retained; see [upstream license at the studied revision](https://github.com/harry0703/MoneyPrinterTurbo/blob/bcd9bdb78fa761ffbdb95edc864330a5a577e914/LICENSE). The license is not a grant over third-party model weights, binary distributions, commercial rights in other content, or cloud services. No third-party model weights, runtime executables or media are distributed in this source package. The optional Blender procedural rig is a source script, not a bundled Blender executable.
+
+## Model license evidence
+
+The [model manifest](vedzora-local-model-pins.json) remains the source of expected file hashes. The entries below link to the upstream license descriptions and exact model repository revisions where verified; no model weights were retrieved in this license review.
+
+| Component | License / evidence and limitations |
+| --- | --- |
+| Qwen3-VL-2B-Instruct GGUF and matching projector | Apache-2.0, [exact publisher revision](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct-GGUF/tree/52d6c8ffea26cc873ac5ad116f8631268d7eb503). |
+| Qwen2.5-1.5B-Instruct GGUF | Apache-2.0, [exact publisher revision](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9). |
+| Stable Diffusion v1.5 Q8 GGUF | CreativeML Open RAIL-M, [exact quantizer revision](https://huggingface.co/gpustack/stable-diffusion-v1-5-GGUF/tree/dcac270609fffc0ce7c7d41a3c0e752721859f7c), not MIT. The [upstream license](https://github.com/CompVis/stable-diffusion/blob/main/LICENSE) imposes use-based restrictions and conditions on model derivatives/redistribution. Commercial use, where allowed by these terms, does not establish rights in generated media. Review the full license including restrictions before use. |
+| Kokoro-82M-v1.0-ONNX model/voice files and tokenizer | Apache-2.0 repository metadata at the [exact model/voices revision](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/468588286ebb2dd77c25b9771e5d165896538cce) and [exact tokenizer revision](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/73d73390d733dc015140aae0ccd665e54088a30d). Separate speech software terms still apply; no permission to imitate a real person's voice. |
+| Whisper multilingual Base GGML | MIT repository metadata, [exact matching file SHA-256 evidence](https://huggingface.co/ggerganov/whisper.cpp/blob/0b364b566045a405be7225ee1e415a073e04da77/ggml-base.bin). The installer currently uses a moving upstream branch URL and independently requires the manifest's fixed SHA-256. |
+| RIFE v4.6 flow model files | Exact bytes pinned by the manifest; corresponding original model archive/revision and weight-specific license have not been independently established here. Do not redistribute or assume that the inference source license covers the weights. |
+| Optional ACE-Step GGUF/music, embedding and VAE artifacts | Exact hashes documented separately in [ACE-Step workflow](ACE-STEP-OPTIONAL.md), but the complete matching upstream revisions and model licenses are not established. Keep these model artifacts external; no rights claim or redistribution. |
+
+The model-only downloader requires explicit user acknowledgment of model licenses. A hash verifies identity/integrity, not authority to use the file or safety, suitability, or permissions for generated output.
+
+## Separately installed runtimes and packages
+
+This section identifies upstream source-license references and known constraints; it is not a software bill of materials for an unreviewed Windows build. The exact locally installed executable/runtime package and its dependencies may carry further terms. Preserve notices, and check actual package versions, source and redistribution conditions for any later binary distribution.
+
+- [llama.cpp source license](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE), [stable-diffusion.cpp source license](https://github.com/leejet/stable-diffusion.cpp/blob/master/LICENSE), [RIFE ncnn Vulkan source license](https://github.com/nihui/rife-ncnn-vulkan/blob/master/LICENSE) and [whisper.cpp source license](https://github.com/ggml-org/whisper.cpp/blob/master/LICENSE) identify MIT upstream source licensing; the release-specific Windows runtime builds are not pinned by upstream revision and remain unverified.
+- The optional [acestep.cpp exact pinned source](https://github.com/ACE-Music/acestep.cpp/blob/ed53caf164e4492a5620b2e3f2264629cf66da24/LICENSE) and [GGML exact pinned source](https://github.com/ggml-org/ggml/blob/f3bc6505c4e2ede83a193e0fb4695938ff3804fd/LICENSE) both have MIT license texts. They do not establish the optional model weight licenses.
+- [FFmpeg licensing guidance](https://ffmpeg.org/legal.html) explains the LGPL/GPL distinction and build-dependent terms; no particular FFmpeg executable is bundled or license-certified.
+- [Blender licensing guidance](https://www.blender.org/about/license/) explains the GPL runtime and GPL-compatible Python API scripts. Review the exact runtime and preserve applicable terms; the generated artwork is separately subject to input/output rights.
+- Python, NumPy, ONNX Runtime, Misaki, eSpeak NG loader, their native libraries and the remaining [historical test dependency snapshot](kokoro-cloud-tested-requirements.txt) are separately installed. Exact dependency/license inventories have not been established for the target Windows environment. No blanket MIT or redistribution claim is made for these packages.
+
+## Bring your own compatible local model
+
+The shipped configuration is local-only and hash-pinned; it does not offer an arbitrary-model runtime or a remote API. Advanced users can point the existing per-stage configuration at compatible, locally present user-owned or authorized model files. Provide exact hashes for the model and any matching side files, use a compatible trusted runtime, and verify each model's terms separately. Do not modify the default model manifest merely to force a preflight pass, or assume an arbitrary model is supported. Use the existing configuration and local preflight instructions, then a small original synthetic task before a larger run. No arbitrary endpoint, API key, fallback to cloud, or automated publishing is supported. The only established baseline model combinations are the pinned ones; even those have not passed full autonomous creative or Windows acceptance. Local file selection does not prove a different model works.
+
+Use only original or properly authorized scripts, images, voices and audio. Generated output remains review-required; neither availability of a model nor successful generation establishes copyright, trademark, publicity or redistribution rights. Do not package protected media, reconstruct protected songs, or promise quality, performance or commercial suitability.

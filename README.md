@@ -12,7 +12,7 @@ From an original topic to a narrated, animated, review-required MP4 — without 
 
 </div>
 
-> **Read before installing:** This is an experimental private release for local testing. The pipeline and 35 scoped tests have been exercised on Linux; automated creative quality and throughput on Windows have **not** been established. This release supplies source code and a Windows launch script, not a ready-made installer, bundled models, a web UI, or a promise of 20–22 videos/night.
+> **Read before installing:** This is an experimental public source prerelease for local testing. The pipeline and 35 scoped tests have been exercised on Linux; automated creative quality and throughput on Windows have **not** been established. This release supplies source code and a Windows launch script, not a ready-made installer, bundled models, a web UI, or a promise of 20–22 videos/night.
 
 ## Contents
 
@@ -84,7 +84,7 @@ Run these steps in an ordinary PowerShell window, after office work if using the
 
 ### 1. Download the release
 
-Open [Releases](https://github.com/rvrai/vedzora-local-video-studio/releases), download the experimental source ZIP and extract it into a folder of your choice. Or clone the private repository using your already authenticated Git client:
+Open [Releases](https://github.com/rvrai/vedzora-local-video-studio/releases), download the experimental source ZIP and extract it into a folder of your choice. Or clone the public repository:
 
 ```powershell
 git clone https://github.com/rvrai/vedzora-local-video-studio.git
@@ -104,7 +104,7 @@ If `py` is unavailable, install Python 3.12 or substitute its full trusted inter
 
 ### 2. Download checksum-pinned model files
 
-Review the upstream model licenses listed in [the model manifest](docs/vedzora-local-model-pins.json). The first command lists exact file URLs, hashes and sizes without downloading. The second downloads the pinned GGUF, Kokoro and Whisper weights only after you explicitly accept the licenses.
+Review the [third-party licensing and compatible local-model guidance](docs/THIRD-PARTY-LICENSES.md) and the exact [model manifest](docs/vedzora-local-model-pins.json). The first command lists exact file URLs, hashes and sizes without downloading. The second downloads the pinned GGUF, Kokoro and Whisper weights only after you explicitly accept the licenses.
 
 ```powershell
 py -3.12 scripts/fetch_pinned_models.py
@@ -305,7 +305,7 @@ vedzora-topics.example.json
 SOURCE-HASHES.json        # SHA-256 of source files (excluding itself)
 ```
 
-Inspired by and based on the workflow study of [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) at commit `bcd9bdb78fa761ffbdb95edc864330a5a577e914`. This standalone extension is local-first, not a copy of its WebUI or cloud providers. Original MIT notice is preserved in [LICENSE](LICENSE). Models and runtimes retain their individual licenses. No model binaries, executable runtimes, personal secrets, copyrighted recordings or downloaded footage are included in this source release.
+Inspired by and based on the workflow study of [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) at commit `bcd9bdb78fa761ffbdb95edc864330a5a577e914`. This standalone extension is local-first, not a copy of its WebUI or cloud providers. Original MIT notice is preserved in [LICENSE](LICENSE). Models and runtimes retain their individual licenses; see [third-party licensing and local-model compatibility](docs/THIRD-PARTY-LICENSES.md). No model binaries, executable runtimes, personal secrets, copyrighted recordings or downloaded footage are included in this source release.
 
 For a reproducible issue, report Windows version, CPU/RAM, relevant runtime versions, failing preflight message or held reason, and job elapsed time. Do not include credentials or personal content.
 
